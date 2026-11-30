@@ -3,6 +3,8 @@ Display date and time on GNOME taskbar.
 ![alt](preview.png)
 
 ## Changelog
+### V1.2 (2026-11-30)
+Auto 1 line / 2 lines = 40.
 ### V1.1 (2025-05-12)
 Support set memo text in tooltip.
 ### V1.0 (2025-04-22)
