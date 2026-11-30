@@ -24,7 +24,12 @@ export default class CMUDExtension extends Extension {
         area_mem.connect('repaint', this.onRepaint_mem);
         box.add_child(area_mem);
         
-        var label = new St.Label({ text: '↑  0KB/s\n↓  0KB/s', y_align: Clutter.ActorAlign.CENTER });
+        var text;
+        if (this._indicator.height < 40)
+            text = '↓  0KB/s';
+        else
+            text = '↑  0KB/s\n↓  0KB/s';
+        var label = new St.Label({ text: text, y_align: Clutter.ActorAlign.CENTER });
         label.set_style('text-align:center; font-family:Noto Mono');
         box.add_child(label);
         
@@ -37,9 +42,6 @@ export default class CMUDExtension extends Extension {
         // Add the indicator to the panel
         Main.panel.addToStatusArea(this.uuid, this._indicator);
         
-        //const menuItem = new PopupMenu.PopupMenuItem('');
-        //this._indicator.menu.addMenuItem(menuItem);
-        
         this.label_tooltip = new St.Label({ text: '' });
         this.label_tooltip.set_style('background:rgba(10,10,10,0.8); padding:10px; border:1px solid #aaa; border-radius:10px; font-family:Noto Mono');
         global.stage.add_child(this.label_tooltip);
@@ -50,10 +52,10 @@ export default class CMUDExtension extends Extension {
             if (x == 0 && y != 0) //LEFT
                 this.label_tooltip.set_position(x + this._indicator.width + 1, y);
             else if (x != 0 && y == 0) //TOP
-                this.label_tooltip.set_position(x - this.label_tooltip.width / 2 + this._indicator.width / 2, y + this._indicator.height + 1);                
+                this.label_tooltip.set_position(parseInt(x - this.label_tooltip.width / 2 + this._indicator.width / 2), y + this._indicator.height + 1);                
             else
                 if (this._indicator.height == Main.panel.height) //BOTTOM
-                    this.label_tooltip.set_position(x - this.label_tooltip.width / 2 + this._indicator.width / 2, y - this.label_tooltip.height - 1);
+                    this.label_tooltip.set_position(parseInt(x - this.label_tooltip.width / 2 + this._indicator.width / 2), y - this.label_tooltip.height - 1);
                 else //RIGHT
                     this.label_tooltip.set_position(x - this.label_tooltip.width - 1, y);
             if (this._indicator.hover)
@@ -64,13 +66,15 @@ export default class CMUDExtension extends Extension {
         
         this._timeout = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 1, () => {
             var net = this.net();
-            label.set_text('↑' + this.B2G(net.ubs) + '/s\n↓' + this.B2G(net.dbs) + '/s');
+            if (this._indicator.height < 40)
+                label.set_text('↓' + this.B2G(net.dbs) + '/s');
+            else
+                label.set_text('↑' + this.B2G(net.ubs) + '/s\n↓' + this.B2G(net.dbs) + '/s');
             this.mem();
             area_mem.queue_repaint();
             this.cpu();
             area_cpu.queue_repaint();
-            var s = 'UPT: ' + this.uptime() + '\nCPU: ' + cp + '%\nMEM: ' + this.mem() + '\nUPB: ' + this.B2G(net.ub) + '\nDNB: ' + this.B2G(net.db);
-            //menuItem.label.text = s;
+            var s = 'UPT: ' + this.uptime() + '\nCPU: ' + cp + '%\nMEM: ' + this.mem() + '\nUPB: ' + this.B2G(net.ub) + '\nDNB: ' + this.B2G(net.db);            
             this.label_tooltip.text = s;
             // Run as loop, not once.
             return GLib.SOURCE_CONTINUE;
@@ -86,7 +90,7 @@ export default class CMUDExtension extends Extension {
         this.label_tooltip?.destroy();
         this.label_tooltip = null;
         this._indicator?.destroy();
-        this._indicator = null;        
+        this._indicator = null;
     }
     
     uptime() {
@@ -99,9 +103,9 @@ export default class CMUDExtension extends Extension {
             d = tt / 86400;
             tt -= d * 86400;
          }
-        var ds = "";
+        var ds = '';
         if (d > 0)
-            ds = d + "day";
+            ds = d + 'D';
         var h = ~~(tt/3600);
         if (h < 10)
             h = '0' + h;

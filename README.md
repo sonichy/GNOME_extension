@@ -13,3 +13,6 @@ https://gjs.guide/extensions/development/preferences.html
 
 ## Debug
 dbus-run-session -- gnome-shell --nested --wayland
+
+## Test
+Re login

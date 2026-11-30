@@ -15,7 +15,12 @@ export default class DatetimeExtension extends Extension {
     enable() {
         this._indicator = new PanelMenu.Button(0.0, this.metadata.name, false);
         
-        var label = new St.Label({ text: '00:00\n1/1 一', x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER });
+        var text;
+        if (this._indicator.height < 40)
+            text = '00:00';
+        else
+            text = '00:00\n1/1 一';
+        var label = new St.Label({ text: text, x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER });
         this._indicator.add_child(label);
         
         Main.panel.addToStatusArea(this.uuid, this._indicator);
@@ -26,33 +31,33 @@ export default class DatetimeExtension extends Extension {
         let now = new Date();
         calendar.setDate(now);
         menu_calendar.add_child(calendar);
-        menu_calendar.height = 300;        
-        this._indicator.menu.addMenuItem(menu_calendar);        
+        menu_calendar.height = 300;
+        this._indicator.menu.addMenuItem(menu_calendar);
         
         //https://gjs.guide/extensions/development/preferences.html
         //const schema = 'org.gnome.shell.extensions.datetime';
         this._settings = this.getSettings();
         
         const menu_set = new PopupMenu.PopupMenuItem('Set');
-        menu_set.connect('activate', () => {            
-            //https://gjs.guide/extensions/topics/dialogs.html            
-            const dialog = new Dialog.Dialog(global.stage, 'my-dialog');            
+        menu_set.connect('activate', () => {
+            //https://gjs.guide/extensions/topics/dialogs.html
+            const dialog = new Dialog.Dialog(global.stage, 'my-dialog');
             
-            const box = new St.BoxLayout();            
+            const box = new St.BoxLayout();
             const label = new St.Label({ text: 'Memo', y_align: Clutter.ActorAlign.CENTER });            
-            label.style = 'margin:0 10px;';            
+            label.style = 'margin:0 10px;';
             box.add_child(label);
             
             var s = this._settings.get_string('memo');
             const entry = new St.Entry({ text: s });
-            entry.width = 200;            
-            box.add_child(entry);            
+            entry.width = 200;
+            box.add_child(entry);
             
-            dialog.contentLayout.add_child(box);            
+            dialog.contentLayout.add_child(box);
             
             dialog.addButton({
                 label: 'Save',
-                action: () => {                    
+                action: () => {
                     this._settings.set_string('memo', entry.text);
                     dialog.destroy();
                 },
@@ -64,7 +69,7 @@ export default class DatetimeExtension extends Extension {
                     dialog.destroy();
                 },
             });
-            dialog.set_position(parseInt(global.stage.width/2 - dialog.width/2), parseInt(global.stage.height/2 - dialog.height/2));            
+            dialog.set_position(parseInt(global.stage.width/2 - dialog.width/2), parseInt(global.stage.height/2 - dialog.height/2));
         });
         this._indicator.menu.addMenuItem(menu_set);
         
@@ -72,7 +77,7 @@ export default class DatetimeExtension extends Extension {
         this.label_tooltip.set_style('background:rgba(10,10,10,0.8); padding:10px; border:1px solid #aaa; border-radius:10px;');
         global.stage.add_child(this.label_tooltip);
         this.label_tooltip.hide();
-        this._indicator.connect('notify::hover', () => {            
+        this._indicator.connect('notify::hover', () => {
             const [x, y] = this._indicator.get_transformed_position();
             //console.log(x, y);
             if (x == 0 && y != 0) //LEFT
@@ -101,8 +106,12 @@ export default class DatetimeExtension extends Extension {
 	        var day = date.getDay();
 	        var weekday = ['日', '一', '二', '三', '四', '五', '六'];
 	        var weekday1 = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-            var text = h + ':' + m + '\n' + (date.getMonth() + 1) + '/' + date.getDate() + ' ' + weekday[day];            
-            label.set_text(text);            
+	        var text;
+            if (this._indicator.height < 40)
+                text = h + ':' + m;
+            else
+                text = h + ':' + m + '\n' + (date.getMonth() + 1) + '/' + date.getDate() + ' ' + weekday[day];            
+            label.set_text(text);
             var s = this._settings.get_string('memo');
             if (s == '')
                 this.label_tooltip.text = date.toLocaleString() + ' ' + weekday1[day];
@@ -120,7 +129,7 @@ export default class DatetimeExtension extends Extension {
             this._timeout = null;
         }
         this.label_tooltip?.destroy();
-        this.label_tooltip = null;        
+        this.label_tooltip = null;
         this._indicator?.destroy();
         this._indicator = null;
         this._settings = null;
